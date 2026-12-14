@@ -32,11 +32,24 @@ The baseline was our first CPU-decoded pipeline with OpenCV postprocessing and N
 
 The gain covers the full pipeline. Timing covers file playback, CPU decoding, NPU inference, postprocessing and CSV output. Model setup, live capture, display and re-encoding are excluded. See [measurements and checksums](docs/benchmarks.md).
 
-| Stage | Implementation |
-| --- | --- |
-| Input | GStreamer decodes H.264 in process. A single pass halves the BGR image and writes RGB into the padded input. |
-| Inference | VIPLite submits one network asynchronously. The CPU reads the previous result and prepares the next input in a second slot. |
-| Output | ARM NEON scans class scores in channel order and restores original pixel coordinates. |
+### Per-frame timings
+
+We instrumented the optimized build on the A7Z and ran the same traffic clip three more times. The table pools all 1,800 frames, including the first frame of each run. P95 is the time within which 95% of frames completed that stage.
+
+| Stage | Median (ms) | P95 (ms) | What we timed |
+| --- | ---: | ---: | --- |
+| Frame retrieval | 0.737 | 0.952 | Wait for a GStreamer sample and copy BGR pixels. H.264 decoding runs in the background |
+| Preprocessing | 0.885 | 1.193 | Halve the image and convert BGR to RGB in one pass into the padded input, then flush the cache |
+| Submission | 0.025 | 0.036 | Bind the input and six outputs and submit the VIPLite task asynchronously |
+| **NPU inference** | **30.333** | **30.549** | Task execution time reported by the VIPLite driver |
+| Main thread wait | 23.020 | 24.276 | Time inside `vip_wait_network` after the CPU finishes work on adjacent frames |
+| Output synchronization | 0.012 | 0.020 | Invalidate caches for six output buffers and obtain their pointers |
+| Postprocessing | 5.948 | 7.121 | Scan class scores with ARM NEON, compute confidence and restore source coordinates |
+| CSV output | 0.120 | 0.244 | Buffer detection rows for this frame, excluding the final flush at file close |
+
+**The rows overlap and cannot be added.** While the NPU processes the current frame, the CPU handles the previous result and prepares the next input. The main thread wait overlaps NPU inference.
+
+The **32.17 FPS** measured above without instrumentation translates to one result every **31.09 ms** on average. In the profiling runs, latency from completion of the BGR copy to the end of postprocessing for that same frame was **60.68 ms** at the median and **62.86 ms** at P95. This includes time queued in the pipeline and excludes that frame’s retrieval and CSV output.
 
 ## Board setup
 
