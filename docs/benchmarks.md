@@ -10,6 +10,12 @@ Three consecutive runs of the same source build with CSV output enabled. The tes
 
 **Median throughput was 32.168 FPS.** The file was decoded as fast as possible with `sync=false`. Timing starts immediately before playback and ends after the last result and CSV flush. It excludes model setup, display, encoding and camera capture. Do not infer individual frame latency from the reciprocal of throughput. The two slots overlap CPU work with NPU execution. Agreement with a prior run measures repeatability, not accuracy against labeled data.
 
+## Reading the README charts
+
+The milestone bars use the same 600-frame file. The original file pipeline took 36.662 s (16.37 FPS), the NEON and prefetch version took 20.583 s (29.15 FPS), and a pinned double-buffer run took 19.260 s (31.15 FPS). The current bar uses the three-run median above. These are historical end-to-end runs with multiple changes to the model build, host code, system load and logging. They do not isolate the effect of any one optimization. The model size is in decimal MB.
+
+The [preview](assets/detections.png) uses [frame 202](assets/frame-202.csv) of a separate verification run with the bundled NBG. For legibility, the illustration shows 19 of the 27 rows at confidence ≥ 0.55. Colors indicate class, and percentages are rounded confidences. The timing runs use 0.40. Boxes can overlap and counts do not identify unique objects across frames.
+
 ## Test conditions
 
 - Radxa Cubie A7Z, Allwinner A733, Debian 13 arm64, kernel `6.6.98-8-aw2511`.
@@ -23,7 +29,7 @@ Three consecutive runs of the same source build with CSV output enabled. The tes
 For your own 720p MP4, run the command below after [building](../README.md#build-on-the-board). Supply the actual frame count of your clip or omit `--frames` to check consistency across runs. Each run writes a fresh temporary CSV. Frames without detections still count toward throughput.
 
 ```bash
-python3 tools/benchmark.py artifacts/a733/yolo26s_6_pcq_a733.nb traffic.mp4 --runs 3 --frames 600
+python3 tools/benchmark.py models/yolo26s_6_pcq_a733.nb traffic.mp4 --runs 3 --frames 600
 ```
 
 Only use `--digest` with the exact same video, model and preprocessing. The digest excludes the CSV header. Coordinates are printed to one decimal place and confidences to five.

@@ -1,12 +1,14 @@
-# External components
+# Licenses and attribution
 
-The [MIT license](LICENSE) covers the original code and documentation in this repository. Obtain the following separately under their own terms.
+The model-inclusive distribution is provided under [AGPL-3.0](LICENSE). The original C++ runner, scripts and tests are also offered separately under [MIT](LICENSES/MIT.txt). No MIT grant extends to the model, vendor components or third-party imagery. This project is independent of the vendors.
 
-| Component | How it is used |
-| --- | --- |
-| [Allwinner Model Zoo and A733 tooling](https://docs.radxa.com/en/cubie/a7z/app-dev/npu-dev/model-zoo/model-zoo-download) | The board needs VIPLite headers and runtime libraries. The conversion script uses an external copy of the Model Zoo wrappers, configuration and calibration data. The vendor SDK, image, headers, calibration images and libraries are excluded. |
-| [Ultralytics YOLO26](https://docs.ultralytics.com/models/yolo26/) | Optional export tooling uses the Ultralytics package and user-supplied weights. Consult [Ultralytics licensing](https://www.ultralytics.com/license) for its AGPL-3.0 and Enterprise options before using or distributing models or a combined application. |
-| [GStreamer](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html) | The program links to GStreamer and loads installed plugins including libav. Check the licenses of your installed plugins and codecs before redistributing binaries. |
-| [Test video by SHOX ART](https://www.pexels.com/video/busy-city-intersection-with-pedestrians-crossing-33865608/) | A 720p excerpt was used for timing. Supply your own licensed footage. |
+## In the repository
 
-The release contains no pretrained weights, exported graphs, compiled NBG files, executables or footage. No rights in those artifacts are granted by this project's license. Review the applicable terms separately for deployment. This project is independent of the vendors.
+- [YOLO26s reference model](models/README.md). Converted from [Ultralytics](https://github.com/ultralytics/ultralytics/tree/v8.4.0) pretrained weights. See the [model card](models/README.md) for source, modifications and the rebuild path, and [Ultralytics licensing](https://www.ultralytics.com/license) for the upstream terms.
+- [Annotated preview](docs/assets/detections.png). Frame 202 of the benchmark clip, based on [Busy City Intersection with Pedestrians Crossing by SHOX ART](https://www.pexels.com/video/busy-city-intersection-with-pedestrians-crossing-33865608/). The underlying footage is subject to the [Pexels license](https://www.pexels.com/license/). The overlay shows a subset of actual A7Z detections. The original video is excluded.
+- [Smoke clip](tests/smoke.mp4). Three synthetic frames generated using FFmpeg's testsrc2 filter. The [generator](tests/generate-smoke.sh) requires FFmpeg with libx264. Neither tool is bundled.
+
+## Obtain separately
+
+- [Allwinner Model Zoo and A733 tooling](https://docs.radxa.com/en/cubie/a7z/app-dev/npu-dev/model-zoo/model-zoo-download). The runner uses external VIPLite headers and runtime libraries. Rebuilding the NBG also requires vendor tooling and calibration data. Review their terms before redistribution.
+- [GStreamer](https://gstreamer.freedesktop.org/documentation/frequently-asked-questions/licensing.html). The runner links to GStreamer and uses local plugins including libav. Check the terms of installed plugins and codecs before distributing a binary.

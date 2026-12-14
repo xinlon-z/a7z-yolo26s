@@ -1,6 +1,6 @@
 # Build the six-output A733 model
 
-Skip conversion if you already have a compatible NBG. A stock end-to-end ONNX or a model with a single output cannot be passed to this runner.
+The [tested NBG](../models/README.md) is already bundled. Follow these optional steps to rebuild it. A stock end-to-end ONNX or a model with a single output cannot be passed to this runner.
 
 ## 1. Export on a development machine
 

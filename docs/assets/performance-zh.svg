@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="456" viewBox="0 0 1240 456">
+<rect x="0" y="0" width="1240" height="456" rx="22" fill="#0c192e"/>
+<path transform="translate(38,33)" d="M2 26 A15 15 0 1 1 30 26 M16 20 L26 10 M14 20 A2 2 0 1 0 18 20 A2 2 0 1 0 14 20" fill="none" stroke="#49f2c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="85" y="57" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500" text-anchor="start" fill="#aec5dd">处理速度</text>
+<text x="38" y="117" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="45" font-weight="700" text-anchor="start" fill="#f7faff">32.17 FPS</text>
+<path transform="translate(344,33)" d="M2 4 H31 V28 H2 Z M6 10 H27 M6 22 H27 M9 4 V10 M16 4 V10 M23 4 V10 M9 22 V28 M16 22 V28 M23 22 V28" fill="none" stroke="#49f2c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="391" y="57" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500" text-anchor="start" fill="#aec5dd">视频帧数</text>
+<text x="344" y="117" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="45" font-weight="700" text-anchor="start" fill="#f7faff">600</text>
+<rect x="310" y="33" width="1" height="91" rx="0" fill="#31465c"/>
+<path transform="translate(650,33)" d="M2 12 V3 H11 M21 3 H30 V12 M30 21 V30 H21 M11 30 H2 V21 M9 11 H23 V22 H9 Z" fill="none" stroke="#49f2c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="697" y="57" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500" text-anchor="start" fill="#aec5dd">检测框数</text>
+<text x="650" y="117" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="45" font-weight="700" text-anchor="start" fill="#f7faff">12,096</text>
+<rect x="616" y="33" width="1" height="91" rx="0" fill="#31465c"/>
+<path transform="translate(956,33)" d="M3 10 L16 3 L29 10 V23 L16 30 L3 23 Z M3 10 L16 17 L29 10 M16 17 V30" fill="none" stroke="#49f2c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1003" y="57" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500" text-anchor="start" fill="#aec5dd">模型大小</text>
+<text x="956" y="117" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="45" font-weight="700" text-anchor="start" fill="#f7faff">9.35 MB</text>
+<rect x="922" y="33" width="1" height="91" rx="0" fill="#31465c"/>
+<rect x="38" y="150" width="1164" height="1" rx="0" fill="#31465c"/>
+<text x="38" y="221" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" text-anchor="start" fill="#f7faff">初始版本</text>
+<rect x="320" y="201" width="792.2" height="24" rx="6" fill="#203854"/>
+<rect x="320" y="201" width="381.42100000000005" height="24" rx="6" fill="#7cb8ff"/>
+<text x="1200" y="222" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700" text-anchor="end" fill="#f7faff">16.37</text>
+<text x="38" y="281" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" text-anchor="start" fill="#f7faff">NEON 与预取</text>
+<rect x="320" y="261" width="792.2" height="24" rx="6" fill="#203854"/>
+<rect x="320" y="261" width="679.1949999999999" height="24" rx="6" fill="#7cb8ff"/>
+<text x="1200" y="282" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700" text-anchor="end" fill="#f7faff">29.15</text>
+<text x="38" y="341" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" text-anchor="start" fill="#f7faff">异步双缓冲</text>
+<rect x="320" y="321" width="792.2" height="24" rx="6" fill="#203854"/>
+<rect x="320" y="321" width="725.795" height="24" rx="6" fill="#7cb8ff"/>
+<text x="1200" y="342" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700" text-anchor="end" fill="#f7faff">31.15</text>
+<text x="38" y="401" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" text-anchor="start" fill="#49f2c2">当前仓库版本</text>
+<rect x="320" y="381" width="792.2" height="24" rx="6" fill="#203854"/>
+<rect x="320" y="381" width="749.561" height="24" rx="6" fill="#49f2c2"/>
+<text x="1200" y="402" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700" text-anchor="end" fill="#49f2c2">32.17</text>
+<path d="M1019 194 V416" stroke="#fff" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="1019" y="185" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="19" font-weight="600" text-anchor="middle" fill="#f7faff">30 FPS</text>
+</svg>

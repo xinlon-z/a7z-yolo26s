@@ -15,3 +15,6 @@ __pycache__/
 .venv/
 .env*
 .DS_Store
+!/models/yolo26s_6_pcq_a733.nb
+!/tests/smoke.mp4
+!/docs/assets/frame-202.csv
