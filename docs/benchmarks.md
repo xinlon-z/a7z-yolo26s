@@ -1,0 +1,39 @@
+# Board benchmark
+
+Three consecutive runs of the same source build with CSV output enabled. The test file contained 600 frames. All three runs produced identical detection rows at the printed precision, including agreement with the earlier OpenCV reference implementation.
+
+| Run | Frames | Boxes | Elapsed (ms) | FPS |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 600 | 12,096 | 18,651.807 | 32.168 |
+| 2 | 600 | 12,096 | 18,663.185 | 32.149 |
+| 3 | 600 | 12,096 | 18,639.029 | 32.191 |
+
+**Median throughput was 32.168 FPS.** The file was decoded as fast as possible with `sync=false`. Timing starts immediately before playback and ends after the last result and CSV flush. It excludes model setup, display, encoding and camera capture. Do not infer individual frame latency from the reciprocal of throughput. The two slots overlap CPU work with NPU execution. Agreement with a prior run measures repeatability, not accuracy against labeled data.
+
+## Test conditions
+
+- Radxa Cubie A7Z, Allwinner A733, Debian 13 arm64, kernel `6.6.98-8-aw2511`.
+- VIPLite `2.0.3.2-AW-2024-08-30`, NPU at 1008 MHz, no competing NPU service.
+- C++17 with `-O3`, GStreamer 1.26.2, CPU H.264 decoding, two videoconvert threads. No OpenCV runtime.
+- YOLO26s, six outputs, INT8 PCQ, 640×640 RGB, confidence 0.4. The graph uses the slice optimization in [the conversion script](../tools/convert.sh).
+- 20 seconds of 1280×720 H.264 traffic footage from [SHOX ART](https://www.pexels.com/video/busy-city-intersection-with-pedestrians-crossing-33865608/). Other edits and encodes can change detections.
+
+## Reproduce
+
+For your own 720p MP4, run the command below after [building](../README.md#build-on-the-board). Supply the actual frame count of your clip or omit `--frames` to check consistency across runs. Each run writes a fresh temporary CSV. Frames without detections still count toward throughput.
+
+```bash
+python3 tools/benchmark.py artifacts/a733/yolo26s_6_pcq_a733.nb traffic.mp4 --runs 3 --frames 600
+```
+
+Only use `--digest` with the exact same video, model and preprocessing. The digest excludes the CSV header. Coordinates are printed to one decimal place and confidences to five.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Source weights | `646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b` |
+| Six-output ONNX | `c444deb754b68e86c7b53b0c01522bd3ec3f678fc26b973ad8e6338e884b0e7f` |
+| A733 NBG | `7c74dca89cd1c556894ddec2ed8c45b542e1d71a5eebe5a2308796a90a57ecda` |
+| Test MP4 | `0880067fe1c79b31efba3fe9f22cb4bf75a6cdb27747d70ad8c76a5c54c729ca` |
+| CSV rows | `9babdf27189271fe8b40fc617d5103a0730a2e1bc79de8711dea42ff1637ca6d` |
+
+These identify the tested artifacts. Exporter versions, toolchain versions, calibration data, and graph metadata can affect the model digests.

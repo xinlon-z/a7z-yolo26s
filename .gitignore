@@ -1,0 +1,17 @@
+/build/
+/artifacts/
+*.nb
+*.onnx
+*.pt
+*.mp4
+*.csv
+*.log
+*.deb
+*.so*
+*.a
+*.zip
+*.tar*
+__pycache__/
+.venv/
+.env*
+.DS_Store
