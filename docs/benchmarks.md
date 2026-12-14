@@ -10,6 +10,17 @@ Three consecutive runs of the same source build with CSV output enabled. The tes
 
 **Median throughput was 32.168 FPS.** The file was decoded as fast as possible with `sync=false`. Timing starts immediately before playback and ends after the last result and CSV flush. It excludes model setup, display, encoding and camera capture. Do not infer individual frame latency from the reciprocal of throughput. The two slots overlap CPU work with NPU execution. Agreement with a prior run measures repeatability, not accuracy against labeled data.
 
+## Baseline and improvement
+
+The baseline is a single historical run of this project's original CPU decode, NPU inference and OpenCV postprocessing pipeline. Both versions processed all 600 frames with YOLO26s at 640×640 INT8 and a 0.40 confidence threshold. The baseline and current detection rows match after normalizing their log formats.
+
+| Metric | Original pipeline | Current build (median of three) | Change |
+| --- | ---: | ---: | ---: |
+| End-to-end throughput | 16.37 FPS | 32.17 FPS | +96.6% |
+| Elapsed time | 36.662 s | 18.652 s | −49.1% |
+
+With the frame count fixed, throughput gain is `(36662.293 / 18651.807 − 1) × 100` and elapsed time reduction is `(1 − 18651.807 / 36662.293) × 100`. Both calculations use the recorded milliseconds before rounding. These percentages describe file processing on this board, not isolated NPU speed.
+
 ## Reading the README charts
 
 The milestone bars use the same 600-frame file. The original file pipeline took 36.662 s (16.37 FPS), the NEON and prefetch version took 20.583 s (29.15 FPS), and a pinned double-buffer run took 19.260 s (31.15 FPS). The current bar uses the three-run median above. These are historical end-to-end runs with multiple changes to the model build, host code, system load and logging. They do not isolate the effect of any one optimization. The model size is in decimal MB.

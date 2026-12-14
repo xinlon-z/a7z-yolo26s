@@ -11,12 +11,12 @@
 <text x="697" y="57" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500" text-anchor="start" fill="#aec5dd">Detections</text>
 <text x="650" y="117" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="45" font-weight="700" text-anchor="start" fill="#f7faff">12,096</text>
 <rect x="616" y="33" width="1" height="91" rx="0" fill="#31465c"/>
-<path transform="translate(956,33)" d="M3 10 L16 3 L29 10 V23 L16 30 L3 23 Z M3 10 L16 17 L29 10 M16 17 V30" fill="none" stroke="#49f2c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1003" y="57" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500" text-anchor="start" fill="#aec5dd">Model size</text>
-<text x="956" y="117" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="45" font-weight="700" text-anchor="start" fill="#f7faff">9.35 MB</text>
+<path transform="translate(956,33)" d="M2 26 L12 15 L19 22 L31 6 M19 6 H31 V18" fill="none" stroke="#49f2c2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1003" y="57" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="23" font-weight="500" text-anchor="start" fill="#aec5dd">Throughput gain</text>
+<text x="956" y="117" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="45" font-weight="700" text-anchor="start" fill="#49f2c2">+96.6%</text>
 <rect x="922" y="33" width="1" height="91" rx="0" fill="#31465c"/>
 <rect x="38" y="150" width="1164" height="1" rx="0" fill="#31465c"/>
-<text x="38" y="221" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" text-anchor="start" fill="#f7faff">Initial pipeline</text>
+<text x="38" y="221" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="600" text-anchor="start" fill="#f7faff">Baseline</text>
 <rect x="320" y="201" width="792.2" height="24" rx="6" fill="#203854"/>
 <rect x="320" y="201" width="381.42100000000005" height="24" rx="6" fill="#7cb8ff"/>
 <text x="1200" y="222" font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="700" text-anchor="end" fill="#f7faff">16.37</text>

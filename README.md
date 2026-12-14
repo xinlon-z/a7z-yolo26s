@@ -2,7 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Model card](models/README.md) · [Benchmarks](docs/benchmarks.md)
 
-Run **YOLO26s on the Allwinner A733 NPU** at **32.17 FPS** on a 720p traffic clip. The repository includes the tested 640×640 INT8 model and a three-frame test clip. No model export, Python runtime or OpenCV is required for detection.
+On the same 600-frame 720p traffic clip, YOLO26s throughput on the A733 rose from **16.37 FPS to 32.17 FPS**, a **96.6% increase**.
+
+The repository includes the tested 640×640 INT8 model and a three-frame test clip. No model export, Python runtime or OpenCV is required for detection.
 
 ![A busy crossing with pedestrians, cars, a bus, a bicycle, a traffic light and a handbag detected by YOLO26s](docs/assets/detections.png)
 
@@ -24,9 +26,11 @@ For your own video, supply a **1280×720 H.264 MP4** and a new CSV path. To repr
 
 ## Performance
 
-![A733 file throughput rose from 16.37 to 32.17 FPS. The current build detected 12,096 boxes in 600 frames with a 9.35 MB model.](docs/assets/performance-en.svg)
+![A733 file throughput rose from 16.37 to 32.17 FPS (+96.6%). Both runs produced 12,096 detections in 600 frames.](docs/assets/performance-en.svg)
 
-The final value is the median of three runs. The chart compares successive builds on the same clip. Timing covers file playback, CPU decoding, NPU inference, postprocessing and CSV output. Model setup, live capture, display and re-encoding are excluded. See [measurements and checksums](docs/benchmarks.md).
+The baseline was our first CPU-decoded pipeline with OpenCV postprocessing and NPU inference. Processing all 600 frames took **36.66 s** in that run and **18.65 s** in the optimized build (median of three runs). That saved **49.1% of the time**. Both produced the same 12,096 detection rows at the logged precision.
+
+The gain covers the full pipeline. Timing covers file playback, CPU decoding, NPU inference, postprocessing and CSV output. Model setup, live capture, display and re-encoding are excluded. See [measurements and checksums](docs/benchmarks.md).
 
 | Stage | Implementation |
 | --- | --- |
