@@ -92,3 +92,19 @@ The single-network pipeline has 25 ms per frame at 40 FPS. With the NPU at 1,008
 | Enable concat optimization and set NT concat level to 2 | 30.00 ms fixed-input driver mean, 32.218 FPS on video |
 
 Each distinct candidate ran once on the 600-frame clip and produced the reference detection digest. Neither improved throughput enough to replace the bundled model.
+
+### Attention, upsampling and activation experiments
+
+We kept the model input at 640×640 and used the same 600 frames, class list and 0.40 threshold. Driver time is the mean of 100 fixed-input inferences after five warmups. Each video measurement below is a single run. Small differences around 32 FPS may reflect run-to-run variation.
+
+| Experiment | Driver (ms) | Video FPS | Boxes | Matched reference boxes |
+| --- | ---: | ---: | ---: | ---: |
+| Fold four attention permutations into MatMul transpose flags | 29.982 | 32.191 | 12,096 | 12,096 |
+| FP16 Softmax intermediates | 29.872 | 32.338 | 12,142 | 11,218 |
+| Disable the stream processor | 36.334 | 26.808 | 12,156 | 11,127 |
+
+The attention rewrite preserved the CSV digest. The compiled layer table still contained two TensorTranspose operations. Enabling half-pixel coordinates for both nearest-neighbor upsampling layers produced a byte-identical NBG. The same happened when requesting TP upsampling, Softmax and Swish together.
+
+For each frame and class we greedily matched boxes in descending IoU order, using each box once and requiring IoU ≥ 0.5. This measures agreement with the reference model. It cannot establish accuracy without ground truth.
+
+**Failed detection experiment.** Replacing all 87 SiLU operations with ReLU in the generated graph while retaining the original weights and quantization removed all 87 standalone activation layers. The compiled layer count dropped from 239 to 138. Fixed-input inference took 22.413 ms. Video throughput reached 42.575 FPS with **zero detections**. Lowering the threshold to 0.05 still produced zero detections. Empty results also reduce CSV work. This experiment does not qualify as 40 FPS detection. A ReLU model would need training, recalibration and accuracy evaluation before a meaningful comparison.
