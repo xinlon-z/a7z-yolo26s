@@ -54,3 +54,41 @@ Only use `--digest` with the exact same video, model and preprocessing. The dige
 | CSV rows | `9babdf27189271fe8b40fc617d5103a0730a2e1bc79de8711dea42ff1637ca6d` |
 
 These identify the tested artifacts. Exporter versions, toolchain versions, calibration data, and graph metadata can affect the model digests.
+
+## Host output buffers
+
+To reduce CPU work on an A7Z with VIPLite 2.0.3.2-AW, run the same clip with host-allocated output buffers. The runtime must support importing logical addresses through `vip_create_buffer_from_handle`. Leave the variable unset to use the default VIPLite allocator.
+
+```bash
+./run.sh traffic.mp4 default.csv
+A7Z_HOST_OUTPUTS=1 ./run.sh traffic.mp4 host.csv
+cmp default.csv host.csv
+```
+
+The two slots still hold six FP32 outputs each. The runner allocates page-aligned memory, flushes it once at creation and invalidates it before reading each inference result. In separate instrumented runs, average postprocessing fell from 6.28 ms (three runs) to 2.25 ms (two runs). Output synchronization rose from 0.013 to 0.229 ms. Both operations overlap inference.
+
+Four runs without instrumentation used the same 600-frame MP4 and the same executable. CPU seconds include user and system time across all process threads, measured over the entire process with Python's `resource.getrusage(resource.RUSAGE_CHILDREN)`. Each run produced the reference CSV digest above.
+
+| Run | Output allocator | CPU seconds | FPS |
+| --- | --- | ---: | ---: |
+| 1 | VIPLite | 30.297 | 32.283 |
+| 2 | Host | 28.452 | 32.233 |
+| 3 | Host | 29.060 | 32.084 |
+| 4 | VIPLite | 30.178 | 32.230 |
+
+Host allocation saved 4.9% of total CPU time on average in this small sample. Throughput stayed near 32 FPS, so the option remains off by default.
+
+## 40 FPS investigation
+
+The single-network pipeline has 25 ms per frame at 40 FPS. With the NPU at 1,008 MHz and memory at 1,800 MHz, the published graph took 29.99 ms per inference even on a repeated fixed input (driver mean over 100 iterations after five warmups). The following compiler experiments retained slice optimization, input dimensions and calibration.
+
+| Additional compiler settings | Result |
+| --- | --- |
+| Enable split view and view tiling | Identical NBG SHA-256 |
+| Enable split X and mixed split XZ | Identical NBG SHA-256 |
+| Enable both NN small batch phases | Identical NBG SHA-256 |
+| Enable NN tile access and average software tiling order | Identical NBG SHA-256 |
+| Disable software tiling phases 1–3 | 35.57 ms fixed-input driver mean, 26.729 FPS on video |
+| Enable concat optimization and set NT concat level to 2 | 30.00 ms fixed-input driver mean, 32.218 FPS on video |
+
+Each distinct candidate ran once on the 600-frame clip and produced the reference detection digest. Neither improved throughput enough to replace the bundled model.

@@ -1,8 +1,12 @@
 #pragma once
 #include "detection.hpp"
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
+#include <new>
 #include <stdexcept>
 #include <string>
+#include <unistd.h>
 #include <vip_lite.h>
 
 namespace yolo {
@@ -23,6 +27,7 @@ struct Runtime {
 struct Buffer {
     vip_buffer handle{};
     void *ptr{};
+    void *host{};
     Buffer() = default;
     Buffer(const Buffer &) = delete;
     void create(vip_network network, bool input, unsigned i) {
@@ -42,7 +47,24 @@ struct Buffer {
         for (unsigned axis = 0; axis < spec.num_of_dims; ++axis)
             if (spec.sizes[axis] != expected[axis])
                 throw std::runtime_error("Incompatible tensor layout");
-        VIP_CALL(vip_create_buffer(&spec, sizeof spec, &handle));
+        const char *mode = std::getenv("A7Z_HOST_OUTPUTS");
+        if (!input && mode && std::strcmp(mode, "1") == 0) {
+            // Give each imported output its own pages until VIPLite releases it.
+            const long page = sysconf(_SC_PAGESIZE);
+            if (page <= 0)
+                throw std::runtime_error("Cannot determine page size");
+            const size_t bytes = expected[0] * expected[1] * sizeof(float);
+            const size_t size = (bytes + page - 1) / page * page;
+            host = std::aligned_alloc(page, size);
+            if (!host)
+                throw std::bad_alloc();
+            std::memset(host, 0, size);
+            spec.memory_type = VIP_BUFFER_MEMORY_TYPE_HOST;
+            VIP_CALL(vip_create_buffer_from_handle(&spec, host, size, &handle));
+            VIP_CALL(vip_flush_buffer(handle, VIP_BUFFER_OPER_TYPE_FLUSH));
+        } else {
+            VIP_CALL(vip_create_buffer(&spec, sizeof spec, &handle));
+        }
         ptr = vip_map_buffer(handle);
         if (!ptr)
             throw std::runtime_error("Cannot map NPU buffer");
@@ -52,6 +74,7 @@ struct Buffer {
             vip_unmap_buffer(handle);
         if (handle)
             vip_destroy_buffer(handle);
+        std::free(host);
     }
 };
 
