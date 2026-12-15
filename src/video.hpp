@@ -55,7 +55,7 @@ class Video {
         if (gst_element_set_state(graph.get(), GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE)
             throw std::runtime_error("Cannot start playback. Check the input file and decoder.");
     }
-    bool read(uint8_t *dest, size_t bytes) {
+    template <class Consume> bool read(size_t bytes, Consume consume) {
         auto *app = GST_APP_SINK(sink.get());
         Owner<GstSample> sample(gst_app_sink_try_pull_sample(app, 5 * GST_SECOND));
         if (!sample) {
@@ -70,9 +70,18 @@ class Video {
             throw std::runtime_error("Decoder timed out");
         }
         auto *buffer = gst_sample_get_buffer(sample.get());
-        if (!buffer || gst_buffer_get_size(buffer) != bytes ||
-            gst_buffer_extract(buffer, 0, dest, bytes) != bytes)
+        GstMapInfo info = GST_MAP_INFO_INIT;
+        if (!buffer || !gst_buffer_map(buffer, &info, GST_MAP_READ))
+            throw std::runtime_error("Cannot map BGR sample");
+        struct Unmap {
+            GstBuffer *buffer;
+            GstMapInfo *info;
+            ~Unmap() { gst_buffer_unmap(buffer, info); }
+        } guard{buffer, &info};
+        if (info.size != bytes)
             throw std::runtime_error("Expected packed 1280x720 BGR");
+        // The callback must finish reading before the sample is unmapped.
+        consume(info.data);
         return true;
     }
     ~Video() {

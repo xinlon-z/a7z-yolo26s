@@ -1,6 +1,6 @@
 # 在 Radxa Cubie A7Z 上运行 YOLO26s
 
-**720p 去灰边实验版 · 57.81 FPS**。执行 `./run-rect.sh traffic.mp4 rect.csv` 测试 640×384。画面完整保留，检测结果与默认方形版有差异。[对照数据与使用说明](docs/rect.md)
+**720p 去灰边实验版 · 60.81 FPS**。执行 `./run-rect.sh traffic.mp4 rect.csv` 测试 640×384。画面完整保留，检测结果与默认方形版有差异。[对照数据与使用说明](docs/rect.md)
 
 [English](README.md) · [快速开始](#快速开始) · [参考模型](models/README.md) · [性能记录](docs/benchmarks.md)
 

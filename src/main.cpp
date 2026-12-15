@@ -30,7 +30,6 @@ int main(int argc, char **argv) try {
     yolo::Accelerator npu(argv[1]);
     yolo::Video video(argv[2]);
     yolo::Decoder decoder;
-    std::vector<uint8_t> bgr(yolo::width * yolo::height * 3);
     auto close_file = [](FILE *file) { std::fclose(file); };
     std::unique_ptr<FILE, decltype(close_file)> csv(nullptr, close_file);
     if (argc >= 4) {
@@ -44,10 +43,8 @@ int main(int argc, char **argv) try {
     video.play();
     const auto frames = yolo::pipeline(
         [&](unsigned i) {
-            if (!video.read(bgr.data(), bgr.size()))
-                return false;
-            npu.load(i, bgr.data());
-            return true;
+            return video.read(yolo::width * yolo::height * 3,
+                              [&](const uint8_t *pixels) { npu.load(i, pixels); });
         },
         [&](unsigned i) { npu.start(i); }, [&](unsigned) { npu.finish(); },
         [&](unsigned i, size_t frame) {

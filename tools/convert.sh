@@ -5,6 +5,7 @@ if [[ $# != 3 ]]; then
     echo "Usage: bash convert.sh MODEL_ZOO INPUT.onnx NEW_OUTPUT_DIR" >&2
     exit 2
 fi
+tools_dir=$(cd -- "$(dirname -- "$0")" && pwd -P)
 zoo=$(realpath "$1")
 graph=$(realpath "$2")
 export ACUITY_PATH="${ACUITY_PATH:-/root/acuity-toolkit-whl-6.30.22/bin}"
@@ -34,6 +35,9 @@ test -s "$name.json"
 grep -q coco_12 "${name}_inputmeta.yml"
 bash ./pegasus_quantize.sh "$name" pcq 12
 test -s "${name}_pcq.quantize"
+if [[ ${A7Z_FOLD_SPLIT:-0} == 1 ]]; then
+    python3 "$tools_dir/fold_split.py" "$name.json"
+fi
 bash ./pegasus_export_ovx_nbg.sh "$name" pcq a733
 nb="${name}_pcq_a733.nb"
 test -s "../model/$nb"

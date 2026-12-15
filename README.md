@@ -1,6 +1,6 @@
 # YOLO26s on Radxa Cubie A7Z
 
-**720p experiment · 57.81 FPS** — Run `./run-rect.sh traffic.mp4 rect.csv` for 640×384. The full image is preserved. Detections differ from the default 640×640 model. [Results and limitations](docs/rect.md)
+**720p experiment · 60.81 FPS** — Run `./run-rect.sh traffic.mp4 rect.csv` for 640×384. The full image is preserved. Detections differ from the default 640×640 model. [Results and limitations](docs/rect.md)
 
 [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Model card](models/README.md) · [Benchmarks](docs/benchmarks.md)
 

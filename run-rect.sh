@@ -12,7 +12,14 @@ if [[ ! -r /dev/vipcore || ! -w /dev/vipcore ]]; then
     echo "VIPLite needs access to /dev/vipcore on an A733 board. See README.md." >&2
     exit 1
 fi
-(cd "$root" && sha256sum --check models/SHA256SUMS.rect)
+if [[ ${A7Z_RECT_ORIGINAL:-0} == 1 ]]; then
+    model="$root/models/yolo26s_6_384_pcq_a733.nb"
+    manifest=models/SHA256SUMS.rect
+else
+    model="$root/models/yolo26s_6_384_join_pcq_a733.nb"
+    manifest=models/SHA256SUMS.join
+fi
+(cd "$root" && sha256sum --check "$manifest")
 if [[ -n ${ZOO:-} ]]; then
     export VIP_INCLUDE="${VIP_INCLUDE:-$ZOO/common/npuruntime/include}"
     export VIP_LIB="${VIP_LIB:-$ZOO/common/npuruntime/lib_linux_aarch64/A733}"
@@ -26,7 +33,6 @@ if [[ ! -r "${VIP_INCLUDE:-/usr/local/include}/vip_lite.h" ]]; then
 fi
 make -s -C "$root" build/a7z-yolo26s-rect
 runner="$root/build/a7z-yolo26s-rect"
-model="$root/models/yolo26s_6_384_pcq_a733.nb"
 if (( $# )); then
     exec "$runner" "$model" "$@"
 fi
