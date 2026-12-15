@@ -25,4 +25,25 @@ size_t pipeline(Load load, Start start, Finish finish, Emit emit) {
         std::swap(current, other);
     }
 }
+
+// Separate networks allow the next frame to queue before the current wait.
+
+template <class Load, class Start, class Finish, class Emit>
+size_t queued_pipeline(Load load, Start start, Finish finish, Emit emit) {
+    if (!load(0))
+        return 0;
+    start(0);
+    size_t n = 0;
+    unsigned i = 0;
+    for (;;) {
+        bool more = load(i ^ 1);
+        if (more)
+            start(i ^ 1);
+        finish(i);
+        emit(i, ++n);
+        if (!more)
+            return n;
+        i ^= 1;
+    }
+}
 } // namespace yolo

@@ -39,7 +39,8 @@ struct Buffer {
         VIP_CALL(query(network, i, VIP_BUFFER_PROP_SIZES_OF_DIMENSION, spec.sizes));
         VIP_CALL(query(network, i, VIP_BUFFER_PROP_QUANT_FORMAT, &spec.quant_format));
         const unsigned expected[] = {input ? 3u : unsigned(cells[i % 3]),
-                                     input ? 640u : (i < 3 ? 4u : 80u), input ? unsigned(input_h) : 1u, 1u};
+                                     input ? 640u : (i < 3 ? 4u : 80u),
+                                     input ? unsigned(input_h) : 1u, 1u};
         if (spec.quant_format != 0 ||
             spec.data_format != (input ? VIP_BUFFER_FORMAT_UINT8 : VIP_BUFFER_FORMAT_FP32) ||
             spec.num_of_dims > 4 || spec.num_of_dims < (input ? 3u : 2u))
@@ -78,14 +79,14 @@ struct Buffer {
     }
 };
 
-class Accelerator {
+// A Runtime must outlive all networks.
+template <size_t Slots> class NetworkRunner {
     struct Slot {
         Buffer in, out[6];
     };
     // Destroy network before buffers, and buffers before the VIP runtime.
-    Runtime runtime;
     std::vector<char> model;
-    Slot slots[2];
+    Slot slots[Slots];
     struct Network {
         vip_network handle{};
         bool prepared = false, running = false;
@@ -100,7 +101,7 @@ class Accelerator {
     } net;
 
   public:
-    explicit Accelerator(const char *path) {
+    explicit NetworkRunner(const char *path) {
         std::ifstream file(path, std::ios::binary | std::ios::ate);
         const auto bytes = file.tellg();
         if (!file || bytes <= 0 || bytes > 268435456)

@@ -1,12 +1,16 @@
 # YOLO26s on Radxa Cubie A7Z
 
-**720p experiment · 60.81 FPS** — Run `./run-rect.sh traffic.mp4 rect.csv` for 640×384. The full image is preserved. Detections differ from the default 640×640 model. [Results and limitations](docs/rect.md)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [HEVC streaming](docs/stream.md) · [Models](models/README.md) · [Benchmarks](docs/benchmarks.md)
 
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Model card](models/README.md) · [Benchmarks](docs/benchmarks.md)
+Run YOLO26s on the Allwinner A733 NPU. The headless pipeline detects objects, draws labels, encodes 720p HEVC in hardware and publishes over RTSP/TCP. It sustained **60 FPS** on a 6,000-frame file test.
 
-On the same 600-frame 720p traffic clip, YOLO26s throughput on the A733 rose from **16.37 FPS to 32.17 FPS**, a **96.6% increase**.
+| Mode | INT8 input | Measured FPS | Entry point |
+| --- | --- | ---: | --- |
+| Reference detection + CSV | 640×640 | 32.17 | `./run.sh` |
+| [Reduced padding + CSV](docs/rect.md) | 640×384 | 60.81 | `./run-rect.sh` |
+| [Overlay + H.265 + RTSP + CSV](docs/stream.md) | 640×384 | 60.65 uncapped | `./run-stream.sh` |
 
-The repository includes the tested 640×640 INT8 model and a three-frame test clip. No model export, Python runtime or OpenCV is required for detection.
+Both shapes keep the full 640×360 image from a 1280×720 source. The rectangular model removes 128 rows of padding at each edge vertically. Detections differ between shapes. All three compiled models are included. Only streaming requires OpenCV and Cedar encoding libraries.
 
 ![A busy crossing with pedestrians, cars, a bus, a bicycle, a traffic light and a handbag detected by YOLO26s](docs/assets/detections.png)
 
@@ -20,21 +24,34 @@ On an A7Z with [board dependencies](#board-setup) installed, run these commands 
 export ZOO=/absolute/path/to/awnpu_model_zoo
 ./run.sh
 ./run.sh traffic.mp4 detections.csv
+./run-rect.sh traffic.mp4 rect.csv
 ```
 
 The first command after setup checks the model digest, builds the C++17 runner and processes the bundled test pattern. Look for **NPU smoke test passed (3 frames)**. Zero detections on this synthetic input are normal.
 
-For your own video, supply a **1280×720 H.264 MP4** and a new CSV path. To reproduce the preview threshold, use `./run.sh traffic.mp4 preview.csv 0.55`. The program writes detection rows, not a rendered video. The illustration above overlays those coordinates on the source frame.
+For your own video, supply a **1280×720 H.264 MP4** and a new CSV path. To reproduce the preview threshold, use `./run.sh traffic.mp4 preview.csv 0.55`. Both detection launchers write CSV rows. The illustration above overlays those coordinates on the source frame.
 
-## Performance
+### Headless streaming
+
+Follow the [build and receiver instructions](docs/stream.md) first. Supply an RTSP server that accepts publishing. The default mode sends at 60 Hz. Use `max` to measure throughput.
+
+```bash
+./run-stream.sh traffic.mp4 stream.csv rtsp://127.0.0.1:8554/traffic paced
+```
+
+The 60 Hz clock plays a 30 FPS file at twice its original speed. Camera capture and physical display refresh were outside the test.
+
+## Reference benchmark · 640×640
 
 ![A733 file throughput rose from 16.37 to 32.17 FPS (+96.6%). Both runs produced 12,096 detections in 600 frames.](docs/assets/performance-en.svg)
 
 The baseline was our first CPU-decoded pipeline with OpenCV postprocessing and NPU inference. Processing all 600 frames took **36.66 s** in that run and **18.65 s** in the optimized build (median of three runs). That saved **49.1% of the time**. Both produced the same 12,096 detection rows at the logged precision.
 
-The gain covers the full pipeline. Timing covers file playback, CPU decoding, NPU inference, postprocessing and CSV output. Model setup, live capture, display and re-encoding are excluded. See [measurements and checksums](docs/benchmarks.md).
+The 96.6% gain from 16.37 to 32.17 FPS covers the full pipeline. Timing covers file playback, CPU decoding, NPU inference, postprocessing and CSV output. Model setup, live capture, display and re-encoding are excluded. See [measurements and checksums](docs/benchmarks.md).
 
 ### Per-frame timings
+
+These historical figures include a BGR copy. The current runner maps the sample directly.
 
 We instrumented the optimized build on the A7Z and ran the same traffic clip three more times. The table pools all 1,800 frames, including the first frame of each run. P95 is the time within which 95% of frames completed that stage.
 

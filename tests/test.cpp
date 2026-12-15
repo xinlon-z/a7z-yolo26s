@@ -79,9 +79,37 @@ void sequence(size_t frames) {
         });
     REQUIRE(n == frames && emitted == frames && busy == -1);
 }
+void queued(size_t frames) {
+    size_t next = 0, emitted = 0, slots[2] = {};
+    bool busy[2] = {};
+    auto result = yolo::queued_pipeline(
+        [&](unsigned i) {
+            REQUIRE(!slots[i] && !busy[i]);
+            if (next == frames)
+                return false;
+            slots[i] = ++next;
+            return true;
+        },
+        [&](unsigned i) {
+            REQUIRE(slots[i] && !busy[i]);
+            busy[i] = true;
+        },
+        [&](unsigned i) {
+            REQUIRE(busy[i] && (busy[i ^ 1] || slots[i] == frames));
+            busy[i] = false;
+        },
+        [&](unsigned i, size_t frame) {
+            REQUIRE(!busy[i] && slots[i] == frame && frame == emitted + 1);
+            slots[i] = 0;
+            ++emitted;
+        });
+    REQUIRE(result == frames && emitted == frames && !busy[0] && !busy[1]);
+}
 int main() {
-    for (auto count : {0, 1, 2, 3, 600, 601})
+    for (auto count : {0, 1, 2, 3, 600, 601, 6000}) {
         sequence(count);
+        queued(count);
+    }
     pixels();
     tensors();
     std::cout << "Preprocessing, decoding and pipeline tests passed\n";

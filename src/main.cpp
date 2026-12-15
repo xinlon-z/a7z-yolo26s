@@ -27,7 +27,8 @@ int main(int argc, char **argv) try {
         if (end == argv[4] || *end || !(threshold > 0 && threshold <= 1))
             throw std::runtime_error("Threshold must be in (0,1]");
     }
-    yolo::Accelerator npu(argv[1]);
+    yolo::Runtime runtime;
+    yolo::NetworkRunner<2> npu(argv[1]);
     yolo::Video video(argv[2]);
     yolo::Decoder decoder;
     auto close_file = [](FILE *file) { std::fclose(file); };
@@ -44,7 +45,7 @@ int main(int argc, char **argv) try {
     const auto frames = yolo::pipeline(
         [&](unsigned i) {
             return video.read(yolo::width * yolo::height * 3,
-                              [&](const uint8_t *pixels) { npu.load(i, pixels); });
+                              [&](const uint8_t *pixels, GstBuffer *) { npu.load(i, pixels); });
         },
         [&](unsigned i) { npu.start(i); }, [&](unsigned) { npu.finish(); },
         [&](unsigned i, size_t frame) {

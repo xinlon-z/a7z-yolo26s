@@ -1,8 +1,12 @@
 # YOLO26s · Allwinner A733
 
-[Reference NBG](yolo26s_6_pcq_a733.nb) · [SHA-256](SHA256SUMS) · [Rebuild instructions](../docs/models.md)
+| Input | Model | Digest | Usage |
+| --- | --- | --- | --- |
+| 640×640 | [Reference](yolo26s_6_pcq_a733.nb) | [SHA-256](SHA256SUMS) | `run.sh` |
+| 640×384 | [Optimized](yolo26s_6_384_join_pcq_a733.nb) | [SHA-256](SHA256SUMS.join) | `run-rect.sh` and `run-stream.sh` |
+| 640×384 | [Original](yolo26s_6_384_pcq_a733.nb) | [SHA-256](SHA256SUMS.rect) | `A7Z_RECT_ORIGINAL=1 ./run-rect.sh` |
 
-This is the model used for the [A7Z video benchmark](../docs/benchmarks.md). It is tracked directly in Git. No Git LFS, model downloader or conversion container is needed to run it.
+All three use the same pretrained weights and license. The optimized rectangular model folds eight split/concat paths after calibration. It reproduced the original rectangular CSV on the test clip. See [rectangular rebuild instructions](../docs/rect.md#rebuild) and [square model conversion](../docs/models.md). The table below describes the square reference.
 
 | Property | Value |
 | --- | --- |

@@ -81,7 +81,7 @@ class Video {
         if (info.size != bytes)
             throw std::runtime_error("Expected packed 1280x720 BGR");
         // The callback must finish reading before the sample is unmapped.
-        consume(info.data);
+        consume(info.data, buffer);
         return true;
     }
     ~Video() {
