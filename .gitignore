@@ -18,3 +18,4 @@ __pycache__/
 !/models/yolo26s_6_pcq_a733.nb
 !/tests/smoke.mp4
 !/docs/assets/frame-202.csv
+!/models/yolo26s_6_384_pcq_a733.nb

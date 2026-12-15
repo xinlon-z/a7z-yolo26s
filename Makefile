@@ -22,3 +22,10 @@ build/test build/test-scalar: tests/test.cpp src/detection.hpp src/pipeline.hpp 
 test: build/test build/test-scalar
 	./build/test
 	./build/test-scalar
+
+build/a7z-yolo26s-rect: src/main.cpp $(wildcard src/*.hpp) | build
+	$(CXX) $(CPPFLAGS) $(FLAGS) $(CXXFLAGS) -DA7Z_RECT -I"$(VIP_INCLUDE)" $(GST_CFLAGS) $< -o $@ \
+	  $(LDFLAGS) -L"$(VIP_LIB)" -lNBGlinker -lVIPhal $(GST_LIBS) $(LDLIBS)
+
+build/test-rect: tests/test.cpp src/detection.hpp src/pipeline.hpp | build
+	$(CXX) $(CPPFLAGS) $(FLAGS) $(CXXFLAGS) -DA7Z_RECT $< -o $@

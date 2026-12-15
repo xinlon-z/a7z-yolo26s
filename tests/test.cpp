@@ -10,15 +10,15 @@
 
 void pixels() {
     using namespace yolo;
-    std::vector<uint8_t> input(width * height * 3), output(side * side * 3, 114);
+    std::vector<uint8_t> input(width * height * 3), output(side * input_h * 3, 114);
     for (size_t i = 0; i < input.size(); ++i)
         input[i] = (i * 37 + i / 17) % 256;
     prepare(input.data(), output.data());
-    for (int y = 0; y < side; ++y)
+    for (int y = 0; y < input_h; ++y)
         for (int x = 0; x < side; ++x)
             for (int c = 0; c < 3; ++c) {
                 unsigned expected = 114;
-                if (y >= pad && y < side - pad) {
+                if (y >= pad && y < input_h - pad) {
                     int sum = 0;
                     for (int j = 0; j < 2; ++j)
                         for (int k = 0; k < 2; ++k)
@@ -38,7 +38,7 @@ void tensors() {
     }
     Decoder decoder;
     REQUIRE(decoder.decode(data, 0.4f).empty());
-    int index = 40 * 80 + 40;
+    int index = (input_h / 16) * 80 + 40;
     memory[3][index + 3 * cells[0]] = memory[3][index + 2 * cells[0]] = 0;
     memory[4][79 * cells[1]] = 3;
     memory[5].back() = 5;

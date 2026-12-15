@@ -39,7 +39,7 @@ struct Buffer {
         VIP_CALL(query(network, i, VIP_BUFFER_PROP_SIZES_OF_DIMENSION, spec.sizes));
         VIP_CALL(query(network, i, VIP_BUFFER_PROP_QUANT_FORMAT, &spec.quant_format));
         const unsigned expected[] = {input ? 3u : unsigned(cells[i % 3]),
-                                     input ? 640u : (i < 3 ? 4u : 80u), input ? 640u : 1u, 1u};
+                                     input ? 640u : (i < 3 ? 4u : 80u), input ? unsigned(input_h) : 1u, 1u};
         if (spec.quant_format != 0 ||
             spec.data_format != (input ? VIP_BUFFER_FORMAT_UINT8 : VIP_BUFFER_FORMAT_FP32) ||
             spec.num_of_dims > 4 || spec.num_of_dims < (input ? 3u : 2u))
@@ -118,7 +118,7 @@ class Accelerator {
             throw std::runtime_error("Expected one input and six outputs");
         for (auto &slot : slots) {
             slot.in.create(net.handle, true, 0);
-            std::fill_n(static_cast<uint8_t *>(slot.in.ptr), side * side * 3, 114);
+            std::fill_n(static_cast<uint8_t *>(slot.in.ptr), side * input_h * 3, 114);
             for (unsigned i = 0; i < 6; ++i)
                 slot.out[i].create(net.handle, false, i);
         }

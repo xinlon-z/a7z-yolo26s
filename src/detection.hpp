@@ -11,9 +11,15 @@
 #endif
 
 namespace yolo {
-constexpr int width = 1280, height = 720, side = 640, pad = (side - height / 2) / 2;
+constexpr int width = 1280, height = 720, side = 640;
+#ifdef A7Z_RECT
+constexpr int input_h = 384;
+#else
+constexpr int input_h = 640;
+#endif
+constexpr int pad = (input_h - height / 2) / 2;
 constexpr int classes = 80;
-constexpr std::array<int, 3> cells{6400, 1600, 400};
+constexpr std::array<int, 3> cells{side * input_h / 64, side * input_h / 256, side * input_h / 1024};
 using TensorSet = std::array<const float *, 6>;
 struct Box {
     int label;

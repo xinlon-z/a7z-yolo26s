@@ -1,5 +1,7 @@
 # YOLO26s on Radxa Cubie A7Z
 
+**720p experiment · 57.81 FPS** — Run `./run-rect.sh traffic.mp4 rect.csv` for 640×384. The full image is preserved. Detections differ from the default 640×640 model. [Results and limitations](docs/rect.md)
+
 [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Model card](models/README.md) · [Benchmarks](docs/benchmarks.md)
 
 On the same 600-frame 720p traffic clip, YOLO26s throughput on the A733 rose from **16.37 FPS to 32.17 FPS**, a **96.6% increase**.
