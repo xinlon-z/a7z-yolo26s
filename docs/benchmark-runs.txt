@@ -1,0 +1,19 @@
+mode=square model=yolo26s_6_pcq_a733.nb
+run=1 frames=600 boxes=12096 elapsed_ms=18546.669 fps=32.351 sha256=9babdf27189271fe8b40fc617d5103a0730a2e1bc79de8711dea42ff1637ca6d
+run=2 frames=600 boxes=12096 elapsed_ms=18548.871 fps=32.347 sha256=9babdf27189271fe8b40fc617d5103a0730a2e1bc79de8711dea42ff1637ca6d
+run=3 frames=600 boxes=12096 elapsed_ms=18483.437 fps=32.461 sha256=9babdf27189271fe8b40fc617d5103a0730a2e1bc79de8711dea42ff1637ca6d
+median_fps=32.351
+mode=rect-original model=yolo26s_6_384_pcq_a733.nb
+run=1 frames=600 boxes=11581 elapsed_ms=10259.546 fps=58.482 sha256=dce9d1ba325bf954ce1a88f493d24a4affab70ac4aad43f7d255430765c37257
+run=2 frames=600 boxes=11581 elapsed_ms=10262.461 fps=58.466 sha256=dce9d1ba325bf954ce1a88f493d24a4affab70ac4aad43f7d255430765c37257
+run=3 frames=600 boxes=11581 elapsed_ms=10266.971 fps=58.440 sha256=dce9d1ba325bf954ce1a88f493d24a4affab70ac4aad43f7d255430765c37257
+median_fps=58.466
+mode=rect model=yolo26s_6_384_join_pcq_a733.nb
+run=1 frames=600 boxes=11581 elapsed_ms=9880.400 fps=60.726 sha256=dce9d1ba325bf954ce1a88f493d24a4affab70ac4aad43f7d255430765c37257
+run=2 frames=600 boxes=11581 elapsed_ms=9875.865 fps=60.754 sha256=dce9d1ba325bf954ce1a88f493d24a4affab70ac4aad43f7d255430765c37257
+run=3 frames=600 boxes=11581 elapsed_ms=9859.193 fps=60.857 sha256=dce9d1ba325bf954ce1a88f493d24a4affab70ac4aad43f7d255430765c37257
+median_fps=60.754
+square median_fps=32.351
+rect-original median_fps=58.466
+rect median_fps=60.754
+rectangular_csv_match=True

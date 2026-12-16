@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import math
+import os
 from pathlib import Path
 import re
 import statistics
@@ -32,24 +33,27 @@ def validate(path, frames, expected_boxes):
     return digest.hexdigest()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model")
-    parser.add_argument("video")
-    parser.add_argument("--binary", default="build/a7z-yolo26s")
-    parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--frames", type=int, help="Expected input frame count")
-    parser.add_argument("--digest", help="Expected SHA256 of CSV rows excluding header")
-    args = parser.parse_args()
-    if args.runs < 1:
-        parser.error("--runs must be positive")
-    expected = args.digest
+MODELS = {
+    "square": ("yolo26s_6_pcq_a733.nb", "build/a7z-yolo26s"),
+    "rect-original": ("yolo26s_6_384_pcq_a733.nb", "build/a7z-yolo26s-rect"),
+    "rect": ("yolo26s_6_384_join_pcq_a733.nb", "build/a7z-yolo26s-rect"),
+}
+
+
+def binary_for(model):
+    for name, binary in MODELS.values():
+        if Path(model).name == name:
+            return binary
+    return "build/a7z-yolo26s"
+
+
+def benchmark(args, model, binary, expected=None):
     totals = []
     counts = args.frames
     with tempfile.TemporaryDirectory() as directory:
         for run in range(args.runs):
             output = Path(directory) / f"{run}.csv"
-            result = subprocess.run([args.binary, args.model, args.video, str(output)],
+            result = subprocess.run([binary, str(model), args.video, str(output)],
                                     text=True, stderr=subprocess.PIPE)
             if result.returncode:
                 raise SystemExit(result.stderr or f"Detector returned {result.returncode}")
@@ -70,7 +74,44 @@ def main():
                 raise SystemExit("Detection records differ")
             expected = actual
             totals.append(fps)
-    print(f"median_fps={statistics.median(totals):.3f}")
+    median = statistics.median(totals)
+    print(f"median_fps={median:.3f}")
+    return median, counts, expected
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", nargs="?", help="NBG file, omit with --suite")
+    parser.add_argument("video")
+    parser.add_argument("--suite", action="store_true", help="Compare all three bundled graphs")
+    parser.add_argument("--binary", help="Override binary selection for a single model")
+    parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--frames", type=int, help="Expected input frame count")
+    parser.add_argument("--digest", help="Expected SHA256 of CSV rows excluding header")
+    args = parser.parse_args()
+    if args.runs < 1 or (args.frames is not None and args.frames < 1):
+        parser.error("Run and frame counts must be positive")
+    if args.suite and (args.model or args.binary or args.digest):
+        parser.error("--suite uses bundled models, binaries and independent CSV checks")
+    if not args.suite and not args.model:
+        parser.error("Specify MODEL VIDEO or --suite VIDEO")
+    if "VIP_LIB" in os.environ or "ZOO" in os.environ:
+        lib = os.environ.get("VIP_LIB") or str(Path(os.environ.get("ZOO", "")) /
+                                                "common/npuruntime/lib_linux_aarch64/A733")
+        os.environ["LD_LIBRARY_PATH"] = os.pathsep.join(
+            filter(None, (lib, os.environ.get("LD_LIBRARY_PATH"))))
+    if not args.suite:
+        benchmark(args, args.model, args.binary or binary_for(args.model), args.digest)
+        return
+    results = {}
+    for mode, (name, binary) in MODELS.items():
+        print(f"mode={mode} model={name}", flush=True)
+        fps, args.frames, digest = benchmark(args, Path("models") / name, binary)
+        results[mode] = (fps, digest)
+    for mode, (fps, _) in results.items():
+        print(f"{mode} median_fps={fps:.3f}")
+    same = results["rect-original"][1] == results["rect"][1]
+    print(f"rectangular_csv_match={same}")
 
 
 if __name__ == "__main__":

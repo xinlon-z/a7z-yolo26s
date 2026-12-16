@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 302" width="1000" height="302" font-family="Arial, PingFang SC, sans-serif">
+<rect width="1000" height="302" rx="20" fill="#0c192e"/>
+<rect x="684" y="16" width="300" height="270" rx="14" fill="#142a43"/>
+<text x="30" y="48" font-size="25" fill="white" font-weight="700">检测与 CSV  ·  三轮中位数</text>
+<text x="587" y="48" font-size="20" fill="#adc2da" font-weight="500">FPS</text>
+<text x="30" y="106" font-size="20" fill="#f5f8ff" font-weight="500">方形 640×640</text>
+<rect x="226" y="87" width="174.70" height="22" rx="5" fill="#86a1bf"/>
+<text x="577" y="106" font-size="24" fill="#86a1bf" font-weight="700">32.35</text>
+<text x="30" y="163" font-size="20" fill="#f5f8ff" font-weight="500">原版 640×384</text>
+<rect x="226" y="144" width="315.72" height="22" rx="5" fill="#68b7ff"/>
+<text x="577" y="163" font-size="24" fill="#68b7ff" font-weight="700">58.47</text>
+<text x="30" y="220" font-size="20" fill="#f5f8ff" font-weight="500">优化 640×384</text>
+<rect x="226" y="201" width="328.07" height="22" rx="5" fill="#49f2c2"/>
+<text x="577" y="220" font-size="24" fill="#49f2c2" font-weight="700">60.75</text>
+<path d="M550 68 V238" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/>
+<text x="30" y="268" font-size="18" fill="#adc2da" font-weight="500">每轮 600 帧  ·  720p H.264</text>
+<text x="519" y="268" font-size="17" fill="#adc2da" font-weight="500">60 FPS</text>
+<text x="707" y="54" font-size="20" fill="white" font-weight="700">画框 + HEVC + RTSP</text>
+<text x="707" y="119" font-size="19" fill="#adc2da" font-weight="500">不限速</text>
+<text x="817" y="119" font-size="34" fill="#49f2c2" font-weight="700">60.65</text>
+<text x="912" y="119" font-size="16" fill="#adc2da" font-weight="500">FPS</text>
+<text x="707" y="184" font-size="19" fill="#adc2da" font-weight="500">定时稳态</text>
+<text x="817" y="184" font-size="34" fill="#49f2c2" font-weight="700">60.00</text>
+<text x="912" y="184" font-size="16" fill="#adc2da" font-weight="500">FPS</text>
+<text x="707" y="251" font-size="18" fill="#adc2da" font-weight="500">定时解码 6,000 / 6,000 帧</text>
+</svg>

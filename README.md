@@ -6,8 +6,8 @@ Run YOLO26s on the Allwinner A733 NPU. The headless pipeline detects objects, dr
 
 | Mode | INT8 input | Measured FPS | Entry point |
 | --- | --- | ---: | --- |
-| Reference detection + CSV | 640×640 | 32.17 | `./run.sh` |
-| [Reduced padding + CSV](docs/rect.md) | 640×384 | 60.81 | `./run-rect.sh` |
+| Reference detection + CSV | 640×640 | 32.35 | `./run.sh` |
+| [Reduced padding + CSV](docs/rect.md) | 640×384 | 60.75 | `./run-rect.sh` |
 | [Overlay + H.265 + RTSP + CSV](docs/stream.md) | 640×384 | 60.65 uncapped | `./run-stream.sh` |
 
 Both shapes keep the full 640×360 image from a 1280×720 source. The rectangular model removes 128 rows of padding at each edge vertically. Detections differ between shapes. All three compiled models are included. Only streaming requires OpenCV and Cedar encoding libraries.
@@ -41,7 +41,18 @@ Follow the [build and receiver instructions](docs/stream.md) first. Supply an RT
 
 The 60 Hz clock plays a 30 FPS file at twice its original speed. Camera capture and physical display refresh were outside the test.
 
-## Reference benchmark · 640×640
+## Benchmarks
+
+![Three detection modes and headless streaming throughput](docs/assets/benchmark-en.svg)
+
+Each graph processed the same 600-frame 720p clip three times. With the same executable, optimizing concatenation raised median throughput from **58.466 to 60.754 FPS (+3.9%)**. All six rectangular runs produced the same 11,581 detection rows. Throughput rose **87.8%** over the square model, with different detections.
+
+Earlier 6,000-frame streaming tests averaged **60.648 FPS** uncapped, with six of 100 consecutive 60-frame windows below 60 FPS. The packaged sender averaged **60.000 FPS** between first and last paced writes, or **59.952 FPS** including the first wait. The receiver decoded all 6,000 frames.
+
+[Reproduce the tests](docs/benchmarks.md) · [All nine detection runs](docs/benchmark-runs.txt) · [Streaming conditions](docs/stream.md#measurements)
+
+<details>
+<summary>Historical 640×640 baseline, optimizations and stage timings</summary>
 
 ![A733 file throughput rose from 16.37 to 32.17 FPS (+96.6%). Both runs produced 12,096 detections in 600 frames.](docs/assets/performance-en.svg)
 
@@ -69,6 +80,8 @@ We instrumented the optimized build on the A7Z and ran the same traffic clip thr
 **The rows overlap and cannot be added.** While the NPU processes the current frame, the CPU handles the previous result and prepares the next input. The main thread wait overlaps NPU inference.
 
 The **32.17 FPS** measured above without instrumentation translates to one result every **31.09 ms** on average. In the profiling runs, latency from completion of the BGR copy to the end of postprocessing for that same frame was **60.68 ms** at the median and **62.86 ms** at P95. This includes time queued in the pipeline and excludes that frame’s retrieval and CSV output.
+
+</details>
 
 ## Board setup
 
